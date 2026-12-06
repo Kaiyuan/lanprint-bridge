@@ -10,6 +10,15 @@ services:
   bridge:
     image: kaiyuan/lanprint-bridge:latest
     restart: unless-stopped
+    # Docker's default bridge network. Some NAS / restricted Docker hosts do
+    # not give Compose-created networks outbound connectivity, so pin the
+    # built-in bridge network explicitly.
+    network_mode: bridge
+    # Caddy shares this network namespace (see below), so the public ports are
+    # published here. The bridge itself stays on the internal 52334 port.
+    ports:
+      - "80:80"
+      - "443:443"
     environment:
       LANPRINT_BRIDGE_AUTH_CODE: "CHANGE-ME-TO-A-LONG-RANDOM-CODE"
       LANPRINT_BRIDGE_PUBLIC_URL: "https://bridge.example.com"
@@ -20,12 +29,18 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-    command: caddy reverse-proxy --from bridge.example.com --to bridge:52334
+    # Share the bridge container's network namespace: Caddy can proxy to
+    # 127.0.0.1:52334 and uses the same default bridge network for ACME and
+    # outbound traffic. Ports 80/443 are declared on the bridge service.
+    network_mode: "service:bridge"
     depends_on:
       - bridge
+    command: caddy reverse-proxy --from bridge.example.com --to 127.0.0.1:52334
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
 
 volumes:
   lanprint-data:
+  caddy-data:
+  caddy-config:

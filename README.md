@@ -52,6 +52,12 @@ docker compose logs -f
 `deploy/docker-compose.caddy.yml` starts the bridge together with Caddy, which
 obtains and renews the HTTPS certificate automatically.
 
+Both Compose examples pin `network_mode: bridge`: some Docker hosts (NAS, LXC,
+restricted firewalls) do not give user-defined networks outbound connectivity,
+while Docker's built-in bridge network does. In the Caddy example both
+containers share the bridge service's network namespace, so Caddy proxies to
+`127.0.0.1:52334` and ports 80/443 are published from the bridge service.
+
 ### One-line install (Linux and macOS)
 
 ```bash

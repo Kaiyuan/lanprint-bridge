@@ -3,6 +3,10 @@ services:
     image: kaiyuan/lanprint-bridge:latest
     container_name: lanprint-bridge
     restart: unless-stopped
+    # Docker's default bridge network. Some NAS / restricted Docker hosts do
+    # not give Compose-created networks outbound connectivity, so pin the
+    # built-in bridge network explicitly.
+    network_mode: bridge
     ports:
       - "52334:52334"
     environment:
