@@ -29,8 +29,9 @@ docker run -d --name lanprint-bridge \
 ```
 
 The image is published for `linux/amd64` and `linux/arm64` on Docker Hub as
-`kaiyuan/lanprint-bridge`. The `/data` volume stores share-code mappings so hosts
-keep the same code after a restart.
+[kaiyuan/lanprint-bridge](https://hub.docker.com/r/kaiyuan/lanprint-bridge).
+The `/data` volume stores share-code mappings so hosts keep the same code after
+a restart.
 
 ### Docker Compose
 
@@ -123,11 +124,11 @@ WebSocket. The bridge keeps a bounded in-memory queue and drops stale sessions.
 The bridge is versioned independently from the desktop app. Its version lives in
 `Cargo.toml` and is reported by `--version`, `/health` and the cloud handshake.
 
-- Pushing to `main` runs CI. When the version is not yet on Docker Hub, the
-  multi-arch `kaiyuan/lanprint-bridge` image is built and pushed with the version
-  tag and `latest`.
+- Pushing to `main` only runs CI: formatting, tests, Clippy, a release build and
+  a Docker smoke test. No image is pushed.
 - Pushing a `v*` tag builds Linux, macOS and Windows binaries, publishes them as
-  release assets and pushes the image when the version is new.
+  release assets and pushes the multi-arch `kaiyuan/lanprint-bridge` image to
+  Docker Hub tagged with the `Cargo.toml` version and `latest`.
 
 Repository secrets needed for publishing: `DOCKERHUB_USERNAME` and
 `DOCKERHUB_TOKEN`.

@@ -40,7 +40,7 @@ jobs:
             name: Windows_x86_64
             kind: windows
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
@@ -67,7 +67,7 @@ jobs:
           Copy-Item "target/${{ matrix.target }}/release/lanprint-bridge.exe" "$dir/"
           Copy-Item README.md,LICENSE "$dir/"
           Compress-Archive -Path "$dir/*" -DestinationPath "lanprint-bridge_${ver}_${{ matrix.name }}.zip"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: bridge-${{ matrix.name }}
           path: |
@@ -80,34 +80,38 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
-      publish: ${{ steps.version.outputs.publish }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Check whether the bridge version is already published
-        id: version
-        uses: ./.github/actions/bridge-version
+      - uses: actions/checkout@v7
+      - id: version
+        name: Read the bridge version
+        run: |
+          version="$(awk -F'"' '/^version = /{print $2; exit}' Cargo.toml)"
+          if [ -z "$version" ]; then
+            echo "cannot read the lanprint-bridge version" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
   docker:
-    name: Docker image
+    name: Publish Docker image
     needs: bridge-version
-    if: needs.bridge-version.outputs.publish == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-qemu-action@v3
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - uses: actions/checkout@v7
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - uses: docker/metadata-action@v5
+      - uses: docker/metadata-action@v6
         id: meta
         with:
           images: kaiyuan/lanprint-bridge
           tags: |
             type=raw,value=${{ needs.bridge-version.outputs.version }}
             type=raw,value=latest
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v7
         with:
           context: .
           push: true
@@ -123,8 +127,8 @@ jobs:
     if: always() && !cancelled()
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
           path: artifacts
@@ -144,7 +148,7 @@ jobs:
           cd artifacts
           find . -type f -print0 | sort -z | xargs -0 sha256sum > ../checksums.txt
           cat ../checksums.txt
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         if: steps.check.outputs.found == 'true'
         with:
           files: |
