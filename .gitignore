@@ -1,0 +1,21 @@
+# Rust build output
+/target/
+**/*.rs.bk
+Cargo.lock.bak
+
+# Local runtime data
+data/
+*.log
+*.db
+
+# Compose secrets
+deploy/.env
+
+# Build output
+dist/
+package/
+
+# IDE
+.vscode/
+.idea/
+*.code-workspace

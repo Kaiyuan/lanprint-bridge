@@ -1,0 +1,12 @@
+.git
+.github
+target
+**/target
+dist
+package
+*.log
+*.db
+*.zip
+*.tar.gz
+Thumbs.db
+deploy/.env

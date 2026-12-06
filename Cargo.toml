@@ -1,0 +1,33 @@
+[package]
+name = "lanprint-bridge"
+version = "2.0.1"
+edition = "2021"
+rust-version = "1.95"
+license = "MIT"
+description = "lanPrint cloud bridge server"
+homepage = "https://github.com/Kaiyuan/lanprint-bridge"
+repository = "https://github.com/Kaiyuan/lanprint-bridge"
+
+[[bin]]
+name = "lanprint-bridge"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = "0.4"
+rand = "0.8"
+base64 = "0.22"
+sha2 = "0.10"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+tokio = { version = "1", features = ["full"] }
+futures-util = "0.3"
+axum = { version = "0.8", features = ["ws", "macros"] }
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"
